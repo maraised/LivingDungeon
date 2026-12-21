@@ -1,0 +1,54 @@
+name: Publish test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example android-2026-12-21-01"
+        required: true
+        type: string
+      asset_url:
+        description: "Direct POST download URL for the build (temp.sh)"
+        required: true
+        type: string
+      asset_name:
+        description: "File name shown on the release"
+        required: true
+        type: string
+      title:
+        description: "Release title"
+        required: true
+        type: string
+      notes:
+        description: "Release notes"
+        required: false
+        default: "Test build. Download the file from the Assets section below."
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download build
+        env:
+          ASSET_URL: ${{ inputs.asset_url }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          curl -fL -X POST --retry 3 --retry-delay 5 -o "/tmp/$ASSET_NAME" "$ASSET_URL"
+          ls -lh "/tmp/$ASSET_NAME"
+      - name: Create release and upload asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "/tmp/$ASSET_NAME" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
