@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       asset_url:
-        description: "Direct POST download URL for the build (temp.sh), or several URLs separated by commas"
+        description: "Direct download URL for the build, or several URLs separated by commas"
         required: true
         type: string
       asset_name:
@@ -52,7 +52,11 @@ jobs:
             u="$(echo "$u" | tr -d '[:space:]')"
             [ -n "$u" ] || continue
             echo "Downloading part: $u"
-            curl -fsSL -X POST --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
+            if [[ "$u" == *"temp.sh"* ]]; then
+              curl -fsSL -X POST --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
+            else
+              curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
+            fi
             cat /tmp/part.bin >> "$out"
           done
           ls -lh "$out"
