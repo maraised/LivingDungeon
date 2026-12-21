@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       asset_url:
-        description: "Direct POST download URL for the build (temp.sh)"
+        description: "Direct POST download URL for the build (temp.sh), or several URLs separated by commas"
         required: true
         type: string
       asset_name:
@@ -24,6 +24,11 @@ on:
         required: false
         default: "Test build. Download the file from the Assets section below."
         type: string
+      sha256:
+        description: "Expected SHA-256 of the joined file (optional)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -37,10 +42,26 @@ jobs:
         env:
           ASSET_URL: ${{ inputs.asset_url }}
           ASSET_NAME: ${{ inputs.asset_name }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
-          curl -fL -X POST --retry 3 --retry-delay 5 -o "/tmp/$ASSET_NAME" "$ASSET_URL"
-          ls -lh "/tmp/$ASSET_NAME"
+          out="/tmp/$ASSET_NAME"
+          : > "$out"
+          IFS=',' read -ra urls <<< "$ASSET_URL"
+          for u in "${urls[@]}"; do
+            u="$(echo "$u" | tr -d '[:space:]')"
+            [ -n "$u" ] || continue
+            echo "Downloading part: $u"
+            curl -fsSL -X POST --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
+            cat /tmp/part.bin >> "$out"
+          done
+          ls -lh "$out"
+          got="$(sha256sum "$out" | cut -d' ' -f1)"
+          echo "sha256: $got"
+          if [ -n "$EXPECTED_SHA256" ] && [ "$got" != "$EXPECTED_SHA256" ]; then
+            echo "SHA-256 mismatch" >&2
+            exit 1
+          fi
       - name: Create release and upload asset
         env:
           GH_TOKEN: ${{ github.token }}
