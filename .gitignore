@@ -1,0 +1,10 @@
+# Godot import cache (rebuilt on first open / --import)
+game/.godot/
+
+# Exported builds (regenerate with the export presets; ship them as GitHub Releases assets)
+builds/
+apk-parts/
+
+# Python / tool caches
+__pycache__/
+*.pyc

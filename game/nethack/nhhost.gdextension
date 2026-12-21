@@ -1,0 +1,12 @@
+[configuration]
+
+entry_symbol = "nhhost_library_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+
+linux.debug.x86_64 = "res://nethack/bin/libnhhost.linux.so"
+linux.release.x86_64 = "res://nethack/bin/libnhhost.linux.so"
+android.debug.arm64 = "res://nethack/bin/libnhhost.android.so"
+android.release.arm64 = "res://nethack/bin/libnhhost.android.so"

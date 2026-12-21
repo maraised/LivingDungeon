@@ -1,0 +1,42 @@
+; Engine configuration file.
+; Living Dungeon: 3D frontend for the real NetHack 3.6.7 engine
+; (GDExtension NHHost; the look test scene remains as a fallback).
+
+config_version=5
+
+[application]
+
+config/name="Living Dungeon"
+config/description="Realistic 3D frontend for NetHack 3.6.7: the real game logic, map and items drive a 3D dungeon. Mobile command support, minimap, pull-up map."
+run/main_scene="res://nh_main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+; Android Back button: the game handles it itself (closes the topmost panel,
+; quits only when nothing is open) instead of closing the app at once
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.012, 0.012, 0.018, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+; Touch drags become emulated mouse events, so every scrollable panel (prompt
+; lists, Commands menu, message history) scrolls with a finger drag
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/anisotropic_filtering_level=2
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+lights_and_shadows/positional_shadow/atlas_size=2048
+environment/defaults/default_clear_color=Color(0.008, 0.01, 0.016, 1)
+anti_aliasing/quality/msaa_3d=0
