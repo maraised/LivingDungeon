@@ -54,6 +54,10 @@ jobs:
             echo "Downloading part: $u"
             if [[ "$u" == *"temp.sh"* ]]; then
               curl -fsSL -X POST --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
+            elif [[ "$u" == *"qu.ax"* ]]; then
+              name="${u##*/}"
+              id="${name%%.*}"
+              curl -fsSL -e "https://qu.ax/$id" --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
             else
               curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/part.bin "$u"
             fi
